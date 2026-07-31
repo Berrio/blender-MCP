@@ -109,6 +109,26 @@ También puede ejecutarse mediante Streamable HTTP restringido al equipo local:
 uv run blender-mcp --transport streamable-http --host 127.0.0.1 --port 8000
 ```
 
+## Skill de personajes para Codex
+
+La skill versionada en `skills/blender-character-pipeline` enseña a Codex a diagnosticar por capas, ejecutar cambios primero como simulación y distinguir problemas del activo Blender de fallos de animación, navegación o control dentro del motor.
+
+Instálala en el perfil actual de Codex:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_codex_skill.ps1
+```
+
+Registra después este servidor MCP con el mismo nombre declarado por la skill:
+
+```powershell
+codex mcp add blender-character-pipeline `
+  --env BLENDER_MCP_WORKSPACE_ROOTS=C:\ruta\a\Repos `
+  -- uv --directory C:\ruta\a\blender-MCP run blender-mcp
+```
+
+Reinicia Codex después de instalarla o actualizarla. Invócala explícitamente con `$blender-character-pipeline`, aunque también puede activarse al trabajar con personajes `.blend`, FBX, GLB, GLTF u OBJ.
+
 ## Seguridad
 
 - Solo se permite `127.0.0.1`, `localhost` o `::1`.

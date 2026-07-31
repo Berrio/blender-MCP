@@ -1,0 +1,10 @@
+interface:
+  display_name: "Blender Character Pipeline"
+  short_description: "Repara y produce personajes listos para juego"
+  default_prompt: "Usa $blender-character-pipeline para diagnosticar y preparar este personaje para el juego."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "blender-character-pipeline"
+      description: "Servidor MCP local y seguro para preparar personajes en Blender"

@@ -13,6 +13,7 @@
 
 | Herramienta | Cambio permitido |
 |---|---|
+| `blender_create_humanoid_character` | Generar el humanoide original `ether-forger`, su rig, materiales y siete acciones |
 | `blender_import_asset` | Importar FBX, GLB, GLTF u OBJ permitido |
 | `blender_normalize_character` | Altura, centro horizontal y contacto con el suelo |
 | `blender_rename_actions` | Renombrar acciones con detección de colisiones |
@@ -22,7 +23,7 @@ Todas las mutaciones empiezan con `dry_run=true`. Importar, normalizar y renombr
 
 ## Fuera del alcance actual
 
-- esculpir o generar mallas detalladas;
+- esculpir o generar humanos fotorrealistas; el generador actual produce un héroe mid-poly original;
 - retopología y UV;
 - crear o pintar materiales y texturas;
 - crear, borrar o reordenar huesos;

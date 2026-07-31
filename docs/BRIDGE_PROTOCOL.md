@@ -52,6 +52,7 @@ Respuesta de error:
 - `scene_summary`
 - `list_objects`
 - `validate_character`
+- `create_humanoid_character`
 - `import_asset`
 - `normalize_character`
 - `rename_actions`

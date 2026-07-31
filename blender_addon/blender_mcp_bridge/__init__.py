@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import queue
+import re
 import socket
 import threading
 import time
@@ -21,7 +22,7 @@ from mathutils import Vector
 bl_info = {
     "name": "Berrio Blender MCP Bridge",
     "author": "Berrio",
-    "version": (0, 1, 0),
+    "version": (0, 2, 0),
     "blender": (4, 2, 0),
     "location": "View3D > Sidebar > Blender MCP",
     "description": "Allowlisted local bridge for repeatable game-character pipelines",
@@ -36,6 +37,7 @@ SUPPORTED_ACTIONS = {
     "scene_summary",
     "list_objects",
     "validate_character",
+    "create_humanoid_character",
     "import_asset",
     "normalize_character",
     "rename_actions",
@@ -216,6 +218,7 @@ def _dispatch(action: str, params: dict[str, Any]) -> dict[str, Any]:
         "scene_summary": _scene_summary,
         "list_objects": _list_objects,
         "validate_character": _validate_character,
+        "create_humanoid_character": _create_humanoid_character,
         "import_asset": _import_asset,
         "normalize_character": _normalize_character,
         "rename_actions": _rename_actions,
@@ -417,6 +420,66 @@ def _checkpoint(label: str, enabled: bool) -> str | None:
     destination = directory / f"{source.stem}-{label}-{stamp}-{uuid.uuid4().hex[:6]}.blend"
     bpy.ops.wm.save_as_mainfile(filepath=str(destination), copy=True)
     return str(destination)
+
+
+def _create_humanoid_character(params: dict[str, Any]) -> dict[str, Any]:
+    name = str(params.get("name", "EtherForger")).strip()
+    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9 _-]{1,47}", name):
+        raise OperationError(
+            "invalid_name",
+            "name must start with a letter and contain 2-48 letters, digits, spaces, underscores, or dashes.",
+        )
+    archetype = str(params.get("archetype", "ether-forger"))
+    if archetype != "ether-forger":
+        raise OperationError("unsupported_archetype", f"Unsupported humanoid archetype: {archetype}")
+    height_m = float(params.get("height_m", 1.9))
+    if not 1.4 <= height_m <= 2.4:
+        raise OperationError("invalid_height", "height_m must be between 1.4 and 2.4 meters.")
+    blend_filepath_value = params.get("blend_filepath")
+    blend_filepath = Path(str(blend_filepath_value)).resolve() if blend_filepath_value else None
+    if blend_filepath and blend_filepath.suffix.lower() != ".blend":
+        raise OperationError("unsupported_file", "blend_filepath must end in .blend.")
+    if blend_filepath and not blend_filepath.parent.is_dir():
+        raise OperationError(
+            "missing_directory", f"Blend output directory does not exist: {blend_filepath.parent}"
+        )
+    plan = {
+        "operation": "create_humanoid_character",
+        "name": name,
+        "archetype": archetype,
+        "height_m": height_m,
+        "blend_filepath": str(blend_filepath) if blend_filepath else None,
+        "expected_actions": ["Idle", "Walk", "Run", "Attack", "Dodge", "Hit", "Death"],
+        "expected_materials": 8,
+        "dry_run": bool(params.get("dry_run", True)),
+    }
+    if plan["dry_run"]:
+        return {"executed": False, "plan": plan}
+    checkpoint = _checkpoint("before-create-character", bool(params.get("create_checkpoint", True)))
+    try:
+        from .character_factory import create_ether_forger
+
+        created = create_ether_forger(name, height_m)
+    except ValueError as exc:
+        raise OperationError("character_generation_failed", str(exc)) from exc
+    if blend_filepath:
+        bpy.ops.wm.save_as_mainfile(filepath=str(blend_filepath))
+    validation = _validate_character(
+        {
+            "armature_name": created["armature"],
+            "required_actions": ["idle", "walk", "run", "attack", "dodge", "hit", "death"],
+            "triangle_budget": 60_000,
+            "material_budget": 12,
+        }
+    )
+    return {
+        "executed": True,
+        "plan": plan,
+        "checkpoint": checkpoint,
+        "created": created,
+        "blend_filepath": str(blend_filepath) if blend_filepath else bpy.data.filepath or None,
+        "validation": validation,
+    }
 
 
 def _import_asset(params: dict[str, Any]) -> dict[str, Any]:

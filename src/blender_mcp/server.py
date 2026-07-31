@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from mcp.server.fastmcp import FastMCP
 from pydantic import Field
@@ -74,6 +74,37 @@ def blender_import_asset(
 
 
 @mcp.tool()
+def blender_create_humanoid_character(
+    name: Annotated[
+        str,
+        Field(
+            min_length=2,
+            max_length=48,
+            pattern=r"^[A-Za-z][A-Za-z0-9 _-]+$",
+            description="Stable character name used as the Blender object prefix",
+        ),
+    ] = "EtherForger",
+    archetype: Literal["ether-forger"] = "ether-forger",
+    height_m: Annotated[float, Field(ge=1.4, le=2.4)] = 1.9,
+    blend_filepath: Annotated[
+        str | None,
+        Field(description="Optional destination .blend file inside an allowed workspace"),
+    ] = None,
+    dry_run: bool = True,
+    create_checkpoint: bool = True,
+) -> dict:
+    """Plan or generate an original rigged humanoid with seven canonical game actions."""
+    return service.create_humanoid_character(
+        name,
+        archetype=archetype,
+        height_m=height_m,
+        blend_filepath=blend_filepath,
+        dry_run=dry_run,
+        create_checkpoint=create_checkpoint,
+    )
+
+
+@mcp.tool()
 def blender_normalize_character(
     armature_name: str | None = None,
     target_height_m: Annotated[float, Field(ge=0.2, le=20)] = 1.8,
@@ -125,7 +156,8 @@ def character_pipeline_workflow() -> str:
     return """# Character pipeline
 
 1. Call `blender_status` and `blender_scene_summary`.
-2. Import with `dry_run=true`, review, then explicitly repeat with `dry_run=false`.
+2. Generate the `ether-forger` archetype or import an asset with `dry_run=true`;
+   review, then repeat with `dry_run=false`.
 3. Validate the armature, mesh budgets, and required clips.
 4. Normalize with a dry run first; preserve a checkpoint for mutations.
 5. Rename actions to `Idle`, `Walk`, `Run`, `Attack`, `Dodge`, `Hit`, and `Death`.

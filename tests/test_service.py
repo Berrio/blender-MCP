@@ -47,3 +47,25 @@ def test_validation_has_game_action_defaults(tmp_path: Path) -> None:
     service(tmp_path, client).validate_character()
     _action, params = client.calls[0]
     assert params["required_actions"] == ["idle", "walk", "run", "attack", "dodge", "hit", "death"]
+
+
+def test_character_generation_defaults_to_dry_run_and_guards_blend_path(tmp_path: Path) -> None:
+    client = RecordingClient()
+    destination = tmp_path / "ether-forger.blend"
+
+    service(tmp_path, client).create_humanoid_character(
+        "EtherForger",
+        height_m=1.9,
+        blend_filepath=str(destination),
+    )
+
+    action, params = client.calls[0]
+    assert action == "create_humanoid_character"
+    assert params == {
+        "name": "EtherForger",
+        "archetype": "ether-forger",
+        "height_m": 1.9,
+        "blend_filepath": str(destination.resolve()),
+        "dry_run": True,
+        "create_checkpoint": True,
+    }

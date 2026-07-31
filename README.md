@@ -6,7 +6,7 @@ El proyecto se concentra en operaciones de alto nivel. No expone una herramienta
 
 ## Estado
 
-Versión inicial `0.1.0` (alpha). La API del puente usa el contrato versionado `1.0`.
+Versión `0.2.0` (alpha). La API del puente usa el contrato versionado `1.0`.
 
 ## Arquitectura
 
@@ -34,6 +34,7 @@ Cliente MCP (Codex, inspector, IDE)
 | `blender_scene_summary` | Resume escena, armaduras, mallas y acciones |
 | `blender_list_objects` | Lista objetos sin modificar la escena |
 | `blender_validate_character` | Valida rig, clips, límites, materiales y dimensiones |
+| `blender_create_humanoid_character` | Genera un Forjador del Éter original, riggeado y animado |
 | `blender_import_asset` | Importa FBX, GLB, GLTF u OBJ |
 | `blender_normalize_character` | Normaliza altura, centro y contacto con el suelo |
 | `blender_rename_actions` | Convierte nombres de clips a un contrato estable |
@@ -55,7 +56,7 @@ uv run pytest
 uv run python scripts/build_addon.py
 ```
 
-El último comando genera `dist/blender_mcp_bridge-0.1.0.zip`.
+El último comando genera `dist/blender_mcp_bridge-0.2.0.zip`.
 
 Para instalar una copia portátil verificada de Blender 4.5 LTS dentro de `.tools`:
 
@@ -143,7 +144,7 @@ Un proceso local que comparta la cuenta del sistema sigue teniendo acceso a los 
 ## Flujo recomendado para personajes
 
 1. Consultar estado y resumen de escena.
-2. Simular la importación y luego ejecutarla explícitamente.
+2. Simular la generación `ether-forger` o la importación y luego ejecutarla explícitamente.
 3. Validar armadura, mallas, presupuesto y clips.
 4. Simular y ejecutar la normalización.
 5. Renombrar clips a `Idle`, `Walk`, `Run`, `Attack`, `Dodge`, `Hit` y `Death`.

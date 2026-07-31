@@ -25,9 +25,7 @@ def test_skill_frontmatter_and_references() -> None:
 
 
 def test_skill_ui_metadata_declares_mcp_dependency() -> None:
-    metadata = yaml.safe_load(
-        (SKILL_ROOT / "agents" / "openai.yaml").read_text(encoding="utf-8")
-    )
+    metadata = yaml.safe_load((SKILL_ROOT / "agents" / "openai.yaml").read_text(encoding="utf-8"))
 
     interface = metadata["interface"]
     assert 25 <= len(interface["short_description"]) <= 64

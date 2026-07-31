@@ -40,6 +40,7 @@ class BridgeResponse(BaseModel):
 MUTATING_ACTIONS = frozenset(
     {
         "import_asset",
+        "create_humanoid_character",
         "normalize_character",
         "rename_actions",
         "export_character_glb",

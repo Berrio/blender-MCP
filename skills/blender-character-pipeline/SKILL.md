@@ -45,7 +45,7 @@ No preguntar por datos que puedan descubrirse en la escena. Solicitar decisión 
 
 ## Producir un personaje jugable
 
-Tratar “producir” como convertir un activo creado o adquirido legítimamente en un paquete listo para integración: importar, identificar rig, normalizar, establecer contrato de acciones, validar presupuesto y exportar. No presentar la versión actual como generador de escultura humana realista desde cero.
+Tratar “producir” como generar el arquetipo original `ether-forger` o convertir un activo adquirido legítimamente en un paquete listo para integración: crear o importar, identificar rig, normalizar, establecer contrato de acciones, validar presupuesto y exportar. No presentar la versión actual como generador de escultura humana fotorrealista desde cero.
 
 Usar como contrato base de acciones `Idle`, `Walk`, `Run`, `Attack`, `Dodge`, `Hit` y `Death`, adaptándolo si el juego ya define otro. Exportar con `blender_export_character_glb` a una ruta nueva y con animaciones incluidas.
 

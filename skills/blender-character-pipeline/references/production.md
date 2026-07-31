@@ -28,10 +28,12 @@ Si el proyecto no define presupuesto, usar como punto de partida 60 000 triángu
 
 ## Producción desde cero
 
-La versión actual del MCP no esculpe, genera retopología, pinta texturas, crea pesos ni anima un humano realista desde cero. Cuando no exista un activo fuente:
+Para un héroe original mid-poly, ejecutar `blender_create_humanoid_character` primero como simulación y después con autorización explícita. El arquetipo `ether-forger` incluye anatomía estilizada, ropa y armadura por capas, rig humanoide y los siete clips canónicos.
+
+La versión actual no esculpe un humano fotorrealista, hace retopología automática ni pinta texturas complejas. Para ese nivel:
 
 1. redactar una ficha de personaje y requisitos técnicos;
-2. decidir si se modelará manualmente, se adquirirá un activo con licencia compatible o se ampliará el MCP;
+2. modelar manualmente, adquirir un activo con licencia compatible o ampliar el MCP con una operación limitada;
 3. no descargar ni incorporar modelos sin comprobar licencia;
 4. retomar el flujo automático cuando exista FBX, GLB, GLTF u OBJ.
 

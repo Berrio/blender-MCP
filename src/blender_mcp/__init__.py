@@ -4,4 +4,4 @@ from .config import Settings
 from .service import BlenderService
 
 __all__ = ["BlenderService", "Settings"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

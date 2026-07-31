@@ -116,6 +116,7 @@ async def smoke(port: int) -> dict:
             "blender_list_objects",
             "blender_validate_character",
             "blender_import_asset",
+            "blender_create_humanoid_character",
             "blender_normalize_character",
             "blender_rename_actions",
             "blender_export_character_glb",

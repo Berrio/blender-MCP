@@ -28,9 +28,9 @@ Si el proyecto no define presupuesto, usar como punto de partida 60 000 triángu
 
 ## Producción desde cero
 
-Para un héroe original mid-poly, ejecutar `blender_create_humanoid_character` primero como simulación y después con autorización explícita. El arquetipo `ether-forger` incluye anatomía estilizada, ropa y armadura por capas, rig humanoide y los siete clips canónicos.
+Para un héroe original, ejecutar `blender_create_humanoid_character` primero como simulación y después con autorización explícita. Elegir `ether-forger` para un fallback compacto o `ether-forger-v2` para el héroe semirrealista. V2 incluye 39 huesos, manos con dedos, rostro ampliado, cabello por mechones, ropa dividida, armadura laminada, materiales PBR procedurales y los siete clips canónicos dentro de un presupuesto de 60 000 triángulos y 12 materiales.
 
-La versión actual no esculpe un humano fotorrealista, hace retopología automática ni pinta texturas complejas. Para ese nivel:
+La versión actual no esculpe un humano fotorrealista, hace retopología automática ni pinta mapas de textura complejos. Para ese nivel:
 
 1. redactar una ficha de personaje y requisitos técnicos;
 2. modelar manualmente, adquirir un activo con licencia compatible o ampliar el MCP con una operación limitada;

@@ -19,3 +19,4 @@ def test_addon_zip_has_installable_layout(tmp_path: Path) -> None:
     with zipfile.ZipFile(destination) as archive:
         assert "blender_mcp_bridge/__init__.py" in archive.namelist()
         assert "blender_mcp_bridge/character_factory.py" in archive.namelist()
+        assert "blender_mcp_bridge/character_factory_v2.py" in archive.namelist()

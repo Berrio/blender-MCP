@@ -22,7 +22,7 @@ from mathutils import Vector
 bl_info = {
     "name": "Berrio Blender MCP Bridge",
     "author": "Berrio",
-    "version": (0, 2, 0),
+    "version": (0, 3, 0),
     "blender": (4, 2, 0),
     "location": "View3D > Sidebar > Blender MCP",
     "description": "Allowlisted local bridge for repeatable game-character pipelines",
@@ -365,11 +365,16 @@ def _validate_character(params: dict[str, Any]) -> dict[str, Any]:
     triangle_count = 0
     vertex_count = 0
     material_names: set[str] = set()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
     for obj in meshes:
-        mesh = obj.data
-        mesh.calc_loop_triangles()
-        triangle_count += len(mesh.loop_triangles)
-        vertex_count += len(mesh.vertices)
+        evaluated = obj.evaluated_get(depsgraph)
+        mesh = evaluated.to_mesh()
+        try:
+            mesh.calc_loop_triangles()
+            triangle_count += len(mesh.loop_triangles)
+            vertex_count += len(mesh.vertices)
+        finally:
+            evaluated.to_mesh_clear()
         material_names.update(slot.material.name for slot in obj.material_slots if slot.material)
     triangle_budget = int(params.get("triangle_budget", 60_000))
     material_budget = int(params.get("material_budget", 12))
@@ -391,6 +396,7 @@ def _validate_character(params: dict[str, Any]) -> dict[str, Any]:
         and triangle_count <= triangle_budget
         and len(material_names) <= material_budget,
         "armature": armature.name,
+        "forward_axis": armature.get("mcp_forward_axis"),
         "bones": len(armature.data.bones),
         "meshes": [obj.name for obj in meshes],
         "vertices": vertex_count,
@@ -430,7 +436,7 @@ def _create_humanoid_character(params: dict[str, Any]) -> dict[str, Any]:
             "name must start with a letter and contain 2-48 letters, digits, spaces, underscores, or dashes.",
         )
     archetype = str(params.get("archetype", "ether-forger"))
-    if archetype != "ether-forger":
+    if archetype not in {"ether-forger", "ether-forger-v2"}:
         raise OperationError("unsupported_archetype", f"Unsupported humanoid archetype: {archetype}")
     height_m = float(params.get("height_m", 1.9))
     if not 1.4 <= height_m <= 2.4:
@@ -450,16 +456,21 @@ def _create_humanoid_character(params: dict[str, Any]) -> dict[str, Any]:
         "height_m": height_m,
         "blend_filepath": str(blend_filepath) if blend_filepath else None,
         "expected_actions": ["Idle", "Walk", "Run", "Attack", "Dodge", "Hit", "Death"],
-        "expected_materials": 8,
+        "expected_materials": 12 if archetype == "ether-forger-v2" else 8,
         "dry_run": bool(params.get("dry_run", True)),
     }
     if plan["dry_run"]:
         return {"executed": False, "plan": plan}
     checkpoint = _checkpoint("before-create-character", bool(params.get("create_checkpoint", True)))
     try:
-        from .character_factory import create_ether_forger
+        if archetype == "ether-forger-v2":
+            from .character_factory_v2 import create_ether_forger_v2
 
-        created = create_ether_forger(name, height_m)
+            created = create_ether_forger_v2(name, height_m)
+        else:
+            from .character_factory import create_ether_forger
+
+            created = create_ether_forger(name, height_m)
     except ValueError as exc:
         raise OperationError("character_generation_failed", str(exc)) from exc
     if blend_filepath:

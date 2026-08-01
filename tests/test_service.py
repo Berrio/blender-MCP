@@ -69,3 +69,23 @@ def test_character_generation_defaults_to_dry_run_and_guards_blend_path(tmp_path
         "dry_run": True,
         "create_checkpoint": True,
     }
+
+
+def test_character_generation_accepts_semirealistic_v2(tmp_path: Path) -> None:
+    client = RecordingClient()
+    destination = tmp_path / "ether-forger-v2.blend"
+
+    service(tmp_path, client).create_humanoid_character(
+        "EtherForgerV2",
+        archetype="ether-forger-v2",
+        height_m=1.9,
+        blend_filepath=str(destination),
+        dry_run=False,
+        create_checkpoint=False,
+    )
+
+    action, params = client.calls[0]
+    assert action == "create_humanoid_character"
+    assert params["archetype"] == "ether-forger-v2"
+    assert params["dry_run"] is False
+    assert params["create_checkpoint"] is False

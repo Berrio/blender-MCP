@@ -84,7 +84,7 @@ def blender_create_humanoid_character(
             description="Stable character name used as the Blender object prefix",
         ),
     ] = "EtherForger",
-    archetype: Literal["ether-forger"] = "ether-forger",
+    archetype: Literal["ether-forger", "ether-forger-v2"] = "ether-forger",
     height_m: Annotated[float, Field(ge=1.4, le=2.4)] = 1.9,
     blend_filepath: Annotated[
         str | None,
@@ -156,7 +156,7 @@ def character_pipeline_workflow() -> str:
     return """# Character pipeline
 
 1. Call `blender_status` and `blender_scene_summary`.
-2. Generate the `ether-forger` archetype or import an asset with `dry_run=true`;
+2. Generate `ether-forger` (compact) or `ether-forger-v2` (semirealistic) with `dry_run=true`;
    review, then repeat with `dry_run=false`.
 3. Validate the armature, mesh budgets, and required clips.
 4. Normalize with a dry run first; preserve a checkpoint for mutations.

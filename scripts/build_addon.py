@@ -12,7 +12,7 @@ def main() -> None:
     parser.add_argument(
         "--output",
         type=Path,
-        default=repository / "dist" / "blender_mcp_bridge-0.2.0.zip",
+        default=repository / "dist" / "blender_mcp_bridge-0.3.0.zip",
     )
     args = parser.parse_args()
     result = build_addon(repository / "blender_addon" / "blender_mcp_bridge", args.output.resolve())

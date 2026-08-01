@@ -51,9 +51,9 @@ async def produce(args: argparse.Namespace) -> dict:
         baseline = await call(session, "blender_scene_summary", {})
 
         creation_arguments = {
-            "name": "EtherForger",
-            "archetype": "ether-forger",
-            "height_m": 1.9,
+            "name": args.name,
+            "archetype": args.archetype,
+            "height_m": args.height,
             "blend_filepath": str(args.blend_output.resolve()),
             "create_checkpoint": False,
         }
@@ -76,7 +76,7 @@ async def produce(args: argparse.Namespace) -> dict:
             {
                 "armature_name": armature,
                 "required_actions": ["Idle", "Walk", "Run", "Attack", "Dodge", "Hit", "Death"],
-                "triangle_budget": 60_000,
+                "triangle_budget": args.triangle_budget,
                 "material_budget": 12,
             },
         )
@@ -102,6 +102,7 @@ async def produce(args: argparse.Namespace) -> dict:
         )
         return {
             "status": "ok",
+            "archetype": args.archetype,
             "bridge": status["bridge"],
             "baseline_objects": baseline["objects"],
             "creation_plan": plan["plan"],
@@ -121,6 +122,10 @@ async def produce(args: argparse.Namespace) -> dict:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=9877)
+    parser.add_argument("--name", default="EtherForger")
+    parser.add_argument("--archetype", choices=("ether-forger", "ether-forger-v2"), default="ether-forger")
+    parser.add_argument("--height", type=float, default=1.9)
+    parser.add_argument("--triangle-budget", type=int, default=60_000)
     parser.add_argument("--workspace-root", type=Path, required=True)
     parser.add_argument("--blend-output", type=Path, required=True)
     parser.add_argument("--glb-output", type=Path, required=True)

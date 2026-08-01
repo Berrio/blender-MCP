@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from contextlib import suppress
@@ -20,6 +21,16 @@ def load_addon():
     import blender_mcp_bridge
 
     return blender_mcp_bridge
+
+
+def parse_args() -> argparse.Namespace:
+    arguments = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--name", default="EtherForger")
+    parser.add_argument("--archetype", choices=("ether-forger", "ether-forger-v2"), default="ether-forger")
+    parser.add_argument("--output-stem", default="ether-forger")
+    parser.add_argument("--triangle-budget", type=int, default=60_000)
+    return parser.parse_args(arguments)
 
 
 def reset_file() -> None:
@@ -77,19 +88,20 @@ def add_preview_stage(preview_path: Path) -> None:
 
 
 def main() -> None:
+    args = parse_args()
     addon = load_addon()
     reset_file()
     artifact_dir = repository_root() / "artifacts"
     artifact_dir.mkdir(exist_ok=True)
-    blend_path = artifact_dir / "ether-forger.blend"
-    glb_path = artifact_dir / "ether-forger.glb"
-    preview_path = artifact_dir / "ether-forger-preview.png"
+    blend_path = artifact_dir / f"{args.output_stem}.blend"
+    glb_path = artifact_dir / f"{args.output_stem}.glb"
+    preview_path = artifact_dir / f"{args.output_stem}-preview.png"
 
     plan = addon._dispatch(
         "create_humanoid_character",
         {
-            "name": "EtherForger",
-            "archetype": "ether-forger",
+            "name": args.name,
+            "archetype": args.archetype,
             "height_m": 1.9,
             "blend_filepath": str(blend_path),
             "dry_run": True,
@@ -99,8 +111,8 @@ def main() -> None:
     created = addon._dispatch(
         "create_humanoid_character",
         {
-            "name": "EtherForger",
-            "archetype": "ether-forger",
+            "name": args.name,
+            "archetype": args.archetype,
             "height_m": 1.9,
             "blend_filepath": str(blend_path),
             "dry_run": False,
@@ -112,7 +124,7 @@ def main() -> None:
         {
             "armature_name": created["created"]["armature"],
             "required_actions": ["idle", "walk", "run", "attack", "dodge", "hit", "death"],
-            "triangle_budget": 60_000,
+            "triangle_budget": args.triangle_budget,
             "material_budget": 12,
         },
     )
@@ -139,6 +151,7 @@ def main() -> None:
 
     report = {
         "status": "ok",
+        "archetype": args.archetype,
         "blender": bpy.app.version_string,
         "armature": validation["armature"],
         "bones": validation["bones"],

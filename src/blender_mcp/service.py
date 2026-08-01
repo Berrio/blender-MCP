@@ -11,6 +11,7 @@ from .config import PathGuard, Settings
 IMPORT_EXTENSIONS = {".fbx", ".glb", ".gltf", ".obj"}
 EXPORT_EXTENSIONS = {".glb"}
 BLEND_EXTENSIONS = {".blend"}
+SUPPORTED_ARCHETYPES = {"ether-forger", "ether-forger-v2"}
 DEFAULT_REQUIRED_ACTIONS = ["idle", "walk", "run", "attack", "dodge", "hit", "death"]
 
 
@@ -94,8 +95,9 @@ class BlenderService:
                 "name must start with a letter and contain 2-48 letters, digits, spaces, "
                 "underscores, or dashes."
             )
-        if archetype != "ether-forger":
-            raise ValueError("archetype must be 'ether-forger'.")
+        if archetype not in SUPPORTED_ARCHETYPES:
+            choices = ", ".join(sorted(SUPPORTED_ARCHETYPES))
+            raise ValueError(f"archetype must be one of: {choices}.")
         if not 1.4 <= height_m <= 2.4:
             raise ValueError("height_m must be between 1.4 and 2.4 meters.")
         destination = (

@@ -1,4 +1,4 @@
-# Capacidades de blender-MCP 0.1
+# Capacidades de blender-MCP 0.3
 
 ## Lectura segura
 
@@ -13,7 +13,7 @@
 
 | Herramienta | Cambio permitido |
 |---|---|
-| `blender_create_humanoid_character` | Generar el humanoide original `ether-forger`, su rig, materiales y siete acciones |
+| `blender_create_humanoid_character` | Generar `ether-forger` o `ether-forger-v2`, sus rigs, materiales y siete acciones |
 | `blender_import_asset` | Importar FBX, GLB, GLTF u OBJ permitido |
 | `blender_normalize_character` | Altura, centro horizontal y contacto con el suelo |
 | `blender_rename_actions` | Renombrar acciones con detección de colisiones |
@@ -23,9 +23,9 @@ Todas las mutaciones empiezan con `dry_run=true`. Importar, normalizar y renombr
 
 ## Fuera del alcance actual
 
-- esculpir o generar humanos fotorrealistas; el generador actual produce un héroe mid-poly original;
+- esculpir o generar humanos fotorrealistas; V2 produce un héroe semirrealista optimizado para juego;
 - retopología y UV;
-- crear o pintar materiales y texturas;
+- pintar mapas PBR complejos o realizar baking de alta a baja resolución;
 - crear, borrar o reordenar huesos;
 - weight painting y reparación de deformaciones;
 - editar keyframes, curvas o root motion;
